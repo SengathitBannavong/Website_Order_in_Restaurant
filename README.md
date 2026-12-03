@@ -77,6 +77,11 @@ docker build -t restaurant-server ./server
 docker run -p 4000:4000 -e MONGODB_URI=... -e JWT_SECRET=... restaurant-server
 ```
 
+Frontends (`admin/`, `customer/`): the API address comes from `VITE_API_URL`
+(default `http://localhost:4000`, see `.env.example`). Vite bakes it in at build time,
+so changing the API address means rebuilding; set it in `admin/.env` / `customer/.env`
+or in the build environment, e.g. `VITE_API_URL=https://api.example.com npm run build`.
+
 **Known limit:** uploaded food images are stored on the container's disk
 (`multer.diskStorage` into `uploads/`), so they are lost on every redeploy and not
 shared between replicas. Run **1 replica** until uploads move to object storage
