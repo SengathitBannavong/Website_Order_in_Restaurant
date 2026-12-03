@@ -19,9 +19,10 @@ import {
 
 export const StoreContext = createContext(null);
 
+// Backend URL, baked in at build time (Vite)
+const url = (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/+$/, "");
+
 const StoreContextProvider = (props) => {
-    // ✅ Backend URL from config
-    const url = "http://localhost:4000";
     
     // ✅ State management with real token
     const [food_list, setFoodList] = useState([]); 
