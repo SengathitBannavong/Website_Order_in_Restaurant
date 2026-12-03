@@ -22,7 +22,7 @@ const TableManage = ({ url }) => {
                 setTables(response.data.data || []);
             }
             setError(null);
-        } catch (err) {
+        } catch {
             setError('Failed to load tables. Please try again.');
         } finally {
             setLoading(false);

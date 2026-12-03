@@ -18,7 +18,7 @@ const PromoCodeAdmin = ({ url }) => {
         try {
             const res = await axios.get(`${url}/api/promo`);
             setPromoCodes(res.data.data || []);
-        } catch (err) {
+        } catch {
             setError('Failed to fetch promo codes');
             setSuccess(''); // Clear success if error occurs
         }
@@ -54,7 +54,7 @@ const PromoCodeAdmin = ({ url }) => {
                 setError(res.data.message || 'Failed to add promo code');
                 setSuccess(''); // Clear success if error occurs
             }
-        } catch (err) {
+        } catch {
             setError('Failed to add promo code');
             setSuccess(''); // Clear success if error occurs
         }
@@ -71,7 +71,7 @@ const PromoCodeAdmin = ({ url }) => {
                 setError(res.data.message || 'Failed to delete promo code');
                 setSuccess(''); // Clear success if error occurs
             }
-        } catch (err) {
+        } catch {
             setError('Failed to delete promo code');
             setSuccess(''); // Clear success if error occurs
         }
