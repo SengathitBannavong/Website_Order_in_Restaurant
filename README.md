@@ -82,6 +82,14 @@ Frontends (`admin/`, `customer/`): the API address comes from `VITE_API_URL`
 so changing the API address means rebuilding; set it in `admin/.env` / `customer/.env`
 or in the build environment, e.g. `VITE_API_URL=https://api.example.com npm run build`.
 
+Each frontend also has a Dockerfile (build with Node, serve `dist` with nginx on port **80**,
+health path `/`). GitHub Actions (`admin-image.yml`, `customer-image.yml`) push
+`<DOCKER_HUB_USERNAME>/website-order-restaurant-admin` / `-customer` (`:latest` and `:<commit sha>`)
+when `admin/**` / `customer/**` change. They bake in the repository **variable** `VITE_API_URL`
+(Settings → Secrets and variables → Actions → Variables), the public URL of the API, so
+create it before the first run. Locally:
+`docker build --build-arg VITE_API_URL=http://api.localhost:3000 -t restaurant-customer ./customer`.
+
 **Known limit:** uploaded food images are stored on the container's disk
 (`multer.diskStorage` into `uploads/`), so they are lost on every redeploy and not
 shared between replicas. Run **1 replica** until uploads move to object storage
