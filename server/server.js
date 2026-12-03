@@ -15,9 +15,6 @@ const port = config.port;
 app.use(cors());
 app.use(express.json());
 
-// database config
-config.connectDB();
-
 // routes test 
 app.get('/api', (req, res) => {
     res.send('API is working!');
@@ -44,7 +41,14 @@ app.use("/api/promo", promoRouter);
 // route feedback
 app.use("/api/feedback", feedbackRouter);
 
-// url listen in port
-app.listen(port, () => {
-    console.log(`Server is running on http://localhost:${port}`);
-});
+// connect to the database first, then listen
+config.connectDB()
+    .then(() => {
+        app.listen(port, () => {
+            console.log(`Server is running on http://localhost:${port}`);
+        });
+    })
+    .catch((error) => {
+        console.error('❌ MongoDB Connection Failed:', error.message);
+        process.exit(1);
+    });
