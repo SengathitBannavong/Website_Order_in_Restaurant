@@ -2,12 +2,12 @@ import React, { useEffect, useContext, useState } from 'react';
 import { Container, Card, Button } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { StoreContext } from '../../context/StoreContext';
-import './logout.css';
+import './Logout.css';
 
 const Logout = () => {
     const [countdown, setCountdown] = useState(5);
     const navigate = useNavigate();
-    const { setToken, clearCart, token } = useContext(StoreContext);
+    const { setToken, clearCart } = useContext(StoreContext);
 
     useEffect(() => {
         // ✅ AUTOMATICALLY LOGOUT WHEN ENTERING THE PAGE

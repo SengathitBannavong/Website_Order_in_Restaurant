@@ -1,0 +1,38 @@
+name: Build Customer Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'customer/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./customer
+          file: ./customer/Dockerfile
+          push: true
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+          tags: |
+            ${{ secrets.DOCKER_HUB_USERNAME }}/website-order-restaurant-customer:latest
+            ${{ secrets.DOCKER_HUB_USERNAME }}/website-order-restaurant-customer:${{ github.sha }}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import "./Editfood.css";
+import "./EditFood.css";
 
 const EditFood = ({ id, url, onSuccess }) => {
     const [formData, setFormData] = useState({

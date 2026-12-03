@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { assets } from '../../../../assets/assets';
 import { StoreContext } from '../../../../context/StoreContext';
 import FeedbackModal from '../FeedbackModal/FeedbackModal';
-import './FoodItem.css';
+import './fooditem.css';
 
 const FoodItem = ({ id, name, price, description, image }) => {
   const { cartItems, addToCart, removeFromCart, url, token } = useContext(StoreContext);

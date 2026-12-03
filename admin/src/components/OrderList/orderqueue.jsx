@@ -93,7 +93,7 @@ const OrderQueue = ({url}) => {
     };
 
     // 5. Render a list of orders for a given status array
-    const renderOrders = (orders, statusKey) => {
+    const renderOrders = (orders) => {
         if (orders.length === 0) {
         return <p className="empty-status">No orders in this category.</p>;
         }
@@ -175,7 +175,7 @@ const OrderQueue = ({url}) => {
                 <span className="order-count">{orders.length}</span>
                 </h4>
                 <div className="orders-list">
-                {renderOrders(orders, statusKey)}
+                {renderOrders(orders)}
                 </div>
             </div>
             ))}

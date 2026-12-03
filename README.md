@@ -52,6 +52,49 @@ Or on Windows:
 run.bat
 ```
 
+## Docker / deploy (server)
+
+`server/Dockerfile` builds the API image (Node 20 alpine, non-root, port **4000**,
+health check `GET /api` → 200 "API is working!"). GitHub Actions
+(`.github/workflows/server-image.yml`) builds and pushes it on every push to `main`
+that touches `server/**` (or by hand via "Run workflow"):
+`<DOCKER_HUB_USERNAME>/website-order-restaurant-server:latest` and `:<commit sha>`.
+
+Environment variables the server reads:
+
+| Variable | Required | Notes |
+|---|---|---|
+| `MONGODB_URI` | yes | MongoDB connection string. The server exits if it is missing or the DB is unreachable. |
+| `JWT_SECRET` | yes | Secret for signing login tokens, e.g. `openssl rand -hex 32`. The server exits if it is missing. |
+| `PORT` | no | Defaults to `4000`; leave it, the image exposes 4000. |
+
+GitHub repository secrets to create (Settings → Secrets and variables → Actions):
+`DOCKER_HUB_USERNAME`, `DOCKER_HUB_ACCESS_TOKEN` (a Docker Hub access token, not the password).
+
+Run locally:
+```bash
+docker build -t restaurant-server ./server
+docker run -p 4000:4000 -e MONGODB_URI=... -e JWT_SECRET=... restaurant-server
+```
+
+Frontends (`admin/`, `customer/`): the API address comes from `VITE_API_URL`
+(default `http://localhost:4000`, see `.env.example`). Vite bakes it in at build time,
+so changing the API address means rebuilding; set it in `admin/.env` / `customer/.env`
+or in the build environment, e.g. `VITE_API_URL=https://api.example.com npm run build`.
+
+Each frontend also has a Dockerfile (build with Node, serve `dist` with nginx on port **80**,
+health path `/`). GitHub Actions (`admin-image.yml`, `customer-image.yml`) push
+`<DOCKER_HUB_USERNAME>/website-order-restaurant-admin` / `-customer` (`:latest` and `:<commit sha>`)
+when `admin/**` / `customer/**` change. They bake in the repository **variable** `VITE_API_URL`
+(Settings → Secrets and variables → Actions → Variables), the public URL of the API, so
+create it before the first run. Locally:
+`docker build --build-arg VITE_API_URL=http://api.localhost:3000 -t restaurant-customer ./customer`.
+
+**Known limit:** uploaded food images are stored on the container's disk
+(`multer.diskStorage` into `uploads/`), so they are lost on every redeploy and not
+shared between replicas. Run **1 replica** until uploads move to object storage
+(e.g. Cloudinary).
+
 ## What I Learned
 
 - Building a REST API with Express.js and MongoDB
