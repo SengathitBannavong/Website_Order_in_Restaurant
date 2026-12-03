@@ -52,6 +52,36 @@ Or on Windows:
 run.bat
 ```
 
+## Docker / deploy (server)
+
+`server/Dockerfile` builds the API image (Node 20 alpine, non-root, port **4000**,
+health check `GET /api` → 200 "API is working!"). GitHub Actions
+(`.github/workflows/server-image.yml`) builds and pushes it on every push to `main`
+that touches `server/**` (or by hand via "Run workflow"):
+`<DOCKER_HUB_USERNAME>/website-order-restaurant-server:latest` and `:<commit sha>`.
+
+Environment variables the server reads:
+
+| Variable | Required | Notes |
+|---|---|---|
+| `MONGODB_URI` | yes | MongoDB connection string. The server exits if it is missing or the DB is unreachable. |
+| `JWT_SECRET` | yes | Secret for signing login tokens, e.g. `openssl rand -hex 32`. The server exits if it is missing. |
+| `PORT` | no | Defaults to `4000`; leave it, the image exposes 4000. |
+
+GitHub repository secrets to create (Settings → Secrets and variables → Actions):
+`DOCKER_HUB_USERNAME`, `DOCKER_HUB_ACCESS_TOKEN` (a Docker Hub access token, not the password).
+
+Run locally:
+```bash
+docker build -t restaurant-server ./server
+docker run -p 4000:4000 -e MONGODB_URI=... -e JWT_SECRET=... restaurant-server
+```
+
+**Known limit:** uploaded food images are stored on the container's disk
+(`multer.diskStorage` into `uploads/`), so they are lost on every redeploy and not
+shared between replicas. Run **1 replica** until uploads move to object storage
+(e.g. Cloudinary).
+
 ## What I Learned
 
 - Building a REST API with Express.js and MongoDB
