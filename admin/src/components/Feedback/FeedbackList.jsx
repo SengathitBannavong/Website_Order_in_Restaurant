@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'react-toastify';
 import { useEffect, useState } from 'react';
 import './FeedbackList.css';
 
@@ -10,7 +11,7 @@ const FeedbackList = ({ url }) => {
     try {
       const response = await axios.get(`${url}/api/feedback`);
       setFeedbacks(response.data.feedbacks);
-    } catch (error) {
+    } catch {
       toast.error("Error fetching feedbacks");
     }
   };
@@ -24,7 +25,7 @@ const FeedbackList = ({ url }) => {
       } else {
         toast.error("Failed to delete feedback");
       }
-    } catch (err) {
+    } catch {
       toast.error("Error deleting feedback");
     }
   };
