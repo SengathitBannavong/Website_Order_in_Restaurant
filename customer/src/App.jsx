@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ToastContainer } from "react-toastify";
 import { Route, Routes } from 'react-router-dom';
 import Navbar from './components/navbar/navbar.jsx';
-import Footer from './components/Footer/footer.jsx';
+import Footer from './components/footer/footer.jsx';
 import Home from './pages/Home/home.jsx';
 import Cart from './pages/Cart/cart.jsx';
 import Order from './pages/Order/order.jsx';
