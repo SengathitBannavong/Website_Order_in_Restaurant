@@ -1,4 +1,4 @@
-import bcrypt from "bcrypt"; // THÊM IMPORT CHO BCRYPT
+import bcrypt from "bcryptjs"; // THÊM IMPORT CHO BCRYPT
 import express from "express";
 import { loginUser, registerUser, getUserProfile } from "../controllers/userController.js";
 import authMiddleware from "../middleware/auth.js";
