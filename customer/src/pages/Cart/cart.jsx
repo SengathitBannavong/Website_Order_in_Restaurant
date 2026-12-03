@@ -7,7 +7,7 @@ import { StoreContext } from '../../context/StoreContext.jsx';
 
 const Cart = () => {
     const navigate = useNavigate();
-    const { url, cartItems, food_list, removeFromCart, getTotalCartAmount } = useContext(StoreContext);
+    const { url, cartItems, food_list, removeFromCart } = useContext(StoreContext);
 
     // Promo code state
     const [promoCode, setPromoCode] = useState('');
@@ -33,7 +33,7 @@ const Cart = () => {
             }
         } catch (err) {
             setDiscount(0);
-            setPromoError(res.data.message || 'Error validating promo code');
+            setPromoError(err.response?.data?.message || 'Error validating promo code');
         }
     };
 

@@ -35,7 +35,7 @@ const Order = () => {
             }
         } catch (err) {
             setDiscount(0);
-            setPromoError(res.data.message || 'Invalid promo code');
+            setPromoError(err.response?.data?.message || 'Invalid promo code');
         }
     };
 
@@ -70,7 +70,7 @@ const Order = () => {
             if (res.data.success && res.data.data) {
                 return res.data.data.discount;
             }
-        } catch (err) {}
+        } catch { /* invalid promo: no discount */ }
         return 0;
     };
 
@@ -144,7 +144,7 @@ const Order = () => {
                 } else {
                     toast.error(response.data.message || "Failed to place order");
                 }
-            } catch (err) {
+            } catch {
                 toast.error("Error placing order");
             } finally {
                 setLoading(false);
