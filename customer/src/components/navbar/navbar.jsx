@@ -6,7 +6,7 @@ import "./navbar.css";
 
 const Navbar = ({setShowLogin}) => {
     const navigate = useNavigate();
-    const { cartItems, token, setToken, clearCart } = useContext(StoreContext);
+    const { cartItems, token } = useContext(StoreContext);
     
     const account = () => {
         navigate("/account")
