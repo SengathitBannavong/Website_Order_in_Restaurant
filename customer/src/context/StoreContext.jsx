@@ -98,8 +98,6 @@ const StoreContextProvider = (props) => {
         setToken: updateToken,
         fetchOrderById: (token) => fetchOrderById(url, token),
         removeOrderById: (id) => removeOrderById(url, id),
-        loadUserData: () => loadUserData(token),
-        loadCartData: () => loadCartData(token),
     }
     
     return (
