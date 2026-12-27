@@ -58,7 +58,7 @@ run.bat
 health check `GET /api` → 200 "API is working!"). GitHub Actions
 (`.github/workflows/server-image.yml`) builds and pushes it on every push to `main`
 that touches `server/**` (or by hand via "Run workflow"):
-`<DOCKER_HUB_USERNAME>/website-order-restaurant-server:latest` and `:<commit sha>`.
+`ghcr.io/sengathitbannavong/website-order-restaurant-server:latest` and `:<commit sha>`.
 
 Environment variables the server reads:
 
@@ -68,8 +68,9 @@ Environment variables the server reads:
 | `JWT_SECRET` | yes | Secret for signing login tokens, e.g. `openssl rand -hex 32`. The server exits if it is missing. |
 | `PORT` | no | Defaults to `4000`; leave it, the image exposes 4000. |
 
-GitHub repository secrets to create (Settings → Secrets and variables → Actions):
-`DOCKER_HUB_USERNAME`, `DOCKER_HUB_ACCESS_TOKEN` (a Docker Hub access token, not the password).
+The workflows log in to GHCR with the built-in `GITHUB_TOKEN`, so no repository secret is needed.
+After the first run, check that each package is **public** (package page → Package settings →
+Change visibility): minipaas pulls without logging in.
 
 Run locally:
 ```bash
@@ -84,11 +85,25 @@ or in the build environment, e.g. `VITE_API_URL=https://api.example.com npm run 
 
 Each frontend also has a Dockerfile (build with Node, serve `dist` with nginx on port **80**,
 health path `/`). GitHub Actions (`admin-image.yml`, `customer-image.yml`) push
-`<DOCKER_HUB_USERNAME>/website-order-restaurant-admin` / `-customer` (`:latest` and `:<commit sha>`)
+`ghcr.io/sengathitbannavong/website-order-restaurant-admin` / `-customer` (`:latest` and `:<commit sha>`)
 when `admin/**` / `customer/**` change. They bake in the repository **variable** `VITE_API_URL`
 (Settings → Secrets and variables → Actions → Variables), the public URL of the API, so
 create it before the first run. Locally:
 `docker build --build-arg VITE_API_URL=http://api.localhost:3000 -t restaurant-customer ./customer`.
+
+### Deploy on a server with minipaas
+
+Put `MONGODB_URI` and `JWT_SECRET` in a file on the server (`chmod 600 server.env`; plain
+`NAME=value` lines, no quotes), then:
+
+```bash
+IMG=ghcr.io/sengathitbannavong/website-order-restaurant
+minipaas deploy api.example.com      $IMG-server:latest   --port 4000 --health /api --env-file server.env
+minipaas deploy order.example.com    $IMG-customer:latest --port 80
+minipaas deploy admin.example.com    $IMG-admin:latest    --port 80
+```
+
+The host given to the server must be the one in `VITE_API_URL`. The frontends need no env file.
 
 **Known limit:** uploaded food images are stored on the container's disk
 (`multer.diskStorage` into `uploads/`), so they are lost on every redeploy and not
