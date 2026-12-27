@@ -58,7 +58,7 @@ run.bat
 health check `GET /api` → 200 "API is working!"). GitHub Actions
 (`.github/workflows/server-image.yml`) builds and pushes it on every push to `main`
 that touches `server/**` (or by hand via "Run workflow"):
-`ghcr.io/sengathitbannavong/website-order-restaurant-server:latest` and `:<commit sha>`.
+`ghcr.io/sengathitbannavong/website-order-restaurant-server:latest` and `:sha-<first 7 of the commit>`.
 
 Environment variables the server reads:
 
@@ -85,7 +85,7 @@ or in the build environment, e.g. `VITE_API_URL=https://api.example.com npm run 
 
 Each frontend also has a Dockerfile (build with Node, serve `dist` with nginx on port **80**,
 health path `/`). GitHub Actions (`admin-image.yml`, `customer-image.yml`) push
-`ghcr.io/sengathitbannavong/website-order-restaurant-admin` / `-customer` (`:latest` and `:<commit sha>`)
+`ghcr.io/sengathitbannavong/website-order-restaurant-admin` / `-customer` (`:latest` and `:sha-<first 7 of the commit>`)
 when `admin/**` / `customer/**` change. They bake in the repository **variable** `VITE_API_URL`
 (Settings → Secrets and variables → Actions → Variables), the public URL of the API, so
 create it before the first run. Locally:

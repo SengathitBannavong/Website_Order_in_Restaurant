@@ -31,6 +31,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Short commit SHA for the tag
+        run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
@@ -41,4 +44,4 @@ jobs:
             VITE_API_URL=${{ vars.VITE_API_URL }}
           tags: |
             ghcr.io/sengathitbannavong/website-order-restaurant-admin:latest
-            ghcr.io/sengathitbannavong/website-order-restaurant-admin:${{ github.sha }}
+            ghcr.io/sengathitbannavong/website-order-restaurant-admin:sha-${{ env.SHORT_SHA }}
